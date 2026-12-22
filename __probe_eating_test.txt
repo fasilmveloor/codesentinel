@@ -1,3 +1,0 @@
-probe line one: const [mobileNavOpen, setMobileNavOpen] = useState(false);
-probe line two json-escaped: const [mobileNavOpen, setMobileNavOpen] = useState(false);
-probe line three: A [m] B [m] C
