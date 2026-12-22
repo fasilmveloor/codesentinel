@@ -161,7 +161,9 @@ Requires auth.
 }
 ```
 
-**Allowed keys:** `github_token`, `webhook_secret`, `github_app_id`, `github_app_private_key`, `gitlab_token`, `gitlab_host`, `gitlab_webhook_secret`, `ai_provider`, `ai_model`, `ai_api_key`, `ai_base_url`, `ai_temperature`, `ai_max_steps`, `block_merge`, `ignore_patterns`.
+**Allowed keys:** `github_token`, `webhook_secret`, `github_app_id`, `github_app_private_key`, `gitlab_token`, `gitlab_host`, `gitlab_webhook_secret`, `ai_provider`, `ai_model`, `ai_api_key`, `ai_base_url`, `ai_temperature`, `ai_max_steps`, `block_merge`, `ignore_patterns`, `token_budget_monthly`, `token_cost_per_1m`, `max_review_comments`.
+
+Sensitive keys (`github_token`, `github_app_private_key`, `gitlab_token`, `gitlab_webhook_secret`, `webhook_secret`, `ai_api_key`) are encrypted at rest with AES-256-GCM (`enc:v1:` envelopes). Legacy plaintext values keep working and are re-encrypted on save.
 
 **Constraints:** Key max 100 chars, value max 10,000 chars.
 
@@ -365,6 +367,43 @@ POST /api/webhook/gitlab
 
 ---
 
+## Stats
+
+### Dashboard Aggregates
+
+```
+GET /api/stats
+```
+
+Requires auth. Returns aggregate metrics used by the dashboard charts: comment
+severity distribution, review activity for the last 14 days (including
+zero-filled days), platform split, verdict split, and token usage totals.
+
+**Response:**
+```json
+{
+  "severity": [
+    { "severity": "critical", "count": 0 },
+    { "severity": "error", "count": 1 },
+    { "severity": "warning", "count": 2 },
+    { "severity": "info", "count": 3 }
+  ],
+  "activity": [
+    { "date": "2026-12-08", "count": 0, "completed": 0 },
+    { "date": "2026-12-09", "count": 2, "completed": 2 }
+  ],
+  "platforms": [{ "severity": "github", "count": 5 }],
+  "scores": [{ "severity": "approve", "count": 2 }],
+  "tokens": { "total": 21000, "average": 5250 },
+  "generatedAt": "2026-12-21T08:30:00.000Z"
+}
+```
+
+Severity buckets follow a fixed order (`critical`, `error`, `warning`, `info`);
+comments without a severity are grouped as `unknown`. Activity days are UTC-keyed.
+
+---
+
 ## Cleanup Routes
 
 ### Trigger Cleanup
@@ -469,4 +508,7 @@ Configuration is stored in the `AppConfig` SQLite table as key-value pairs. All 
 | `ai_temperature` | string | `0.3` | Sampling temperature (0.0–1.0) |
 | `ai_max_steps` | string | `5` | Agent loop iterations (1–10) |
 | `block_merge` | string | `false` | Enable merge blocking via Check Runs |
+| `max_review_comments` | string | `10` | Cap on AI comments per review, most severe kept (0 = unlimited) |
+| `token_budget_monthly` | string | `0` (off) | Monthly token budget; surfaced in `GET /api/stats` as `budget` |
+| `token_cost_per_1m` | string | — | Optional USD price per 1M tokens for spend estimates |
 | `ignore_patterns` | string | `[]` | JSON array of file glob patterns to skip |

@@ -57,7 +57,7 @@ npx vitest run src/lib/__tests__/evaluation-benchmarks.test.ts
 
 ---
 
-## Test Breakdown (460 tests, 23 files)
+## Test Breakdown (540 tests, 29 files)
 
 ### Unit Tests (19 files in `src/lib/__tests__/`)
 
@@ -122,7 +122,7 @@ The evaluation benchmark suite (`evaluation-benchmarks.test.ts`) tests the **fra
 
 2. **Inline implementation replication** — Several test files (`reviewer-tools.test.ts`, `gitlab.test.ts`, `job-queue.test.ts`) replicate the implementation logic inline rather than importing the real module. This means tests can pass when the real implementation is broken. These should be converted to import the real modules.
 
-3. **No UI component tests** — The React components (dashboard tabs, settings panels, dialog components) have no test coverage. All 460 tests are server-side logic tests.
+3. ~~No UI component tests~~ (resolved) — Component tests cover badges, StatCard filter behaviour, the budget banner and the theme toggle via @testing-library/react + happy-dom; hook tests cover the review list filtering and search debounce.
 
 4. **No E2E browser tests** — There are no Playwright or Cypress tests. The `e2e-integration.test.ts` file tests the full review lifecycle programmatically but does not run a browser.
 
