@@ -33,3 +33,5 @@ export const MAX_LIMIT = 100;
 
 // Owner/repo validation regex (basic)
 export const REPO_NAME_REGEX = /^[a-zA-Z0-9_.-]+$/;
+// Dashboard stats
+export const ACTIVITY_WINDOW_DAYS = 14; // Days of review activity shown on dashboard charts
