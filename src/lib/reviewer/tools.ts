@@ -399,7 +399,7 @@ export async function executeTool(
             result += `  Cluster ${i + 1}: ${cluster.join(', ')}\n`;
           }
         } else {
-          result += 'Changed files form no significant clusters (files are independent).\n';
+        result += 'Changed files form no significant clusters (files are independent).\n';
         }
 
         result += '\nImport relationships:\n';
