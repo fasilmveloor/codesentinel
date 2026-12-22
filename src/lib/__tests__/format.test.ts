@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { formatDate } from '../format';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { formatDate, timeAgo } from '../format';
 
 describe('formatDate', () => {
   it('should return a formatted date string', () => {
@@ -65,5 +65,48 @@ describe('formatDate', () => {
     const result = formatDate(date.toISOString());
     expect(result).toBeTypeOf('string');
     expect(result.length).toBeGreaterThan(0);
+  });
+});
+
+describe('timeAgo', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('should return "just now" for timestamps under a minute old', () => {
+    vi.setSystemTime(new Date('2026-12-21T12:00:00Z'));
+    expect(timeAgo('2026-12-21T11:59:30Z')).toBe('just now');
+  });
+
+  it('should return minutes for timestamps under an hour old', () => {
+    vi.setSystemTime(new Date('2026-12-21T12:00:00Z'));
+    expect(timeAgo('2026-12-21T11:45:00Z')).toBe('15m ago');
+  });
+
+  it('should return hours for timestamps under a day old', () => {
+    vi.setSystemTime(new Date('2026-12-21T12:00:00Z'));
+    expect(timeAgo('2026-12-21T09:00:00Z')).toBe('3h ago');
+  });
+
+  it('should return days for timestamps under 30 days old', () => {
+    vi.setSystemTime(new Date('2026-12-21T12:00:00Z'));
+    expect(timeAgo('2026-12-18T12:00:00Z')).toBe('3d ago');
+  });
+
+  it('should fall back to absolute date beyond 30 days', () => {
+    vi.setSystemTime(new Date('2026-12-21T12:00:00Z'));
+    const result = timeAgo('2026-01-01T00:00:00Z');
+    expect(result).toBe(formatDate('2026-01-01T00:00:00Z'));
+    expect(result).not.toMatch(/ago$/);
+  });
+
+  it('should handle invalid input gracefully', () => {
+    expect(timeAgo('not-a-date')).toBe('not-a-date');
+    expect(timeAgo('')).toBe('');
+  });
+
+  it('should handle future timestamps as "just now"', () => {
+    vi.setSystemTime(new Date('2026-12-21T12:00:00Z'));
+    expect(timeAgo('2027-01-01T00:00:00Z')).toBe('just now');
   });
 });
