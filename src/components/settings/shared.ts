@@ -14,4 +14,7 @@ export const keyLabels: Record<string, string> = {
   ai_temperature: 'AI Temperature',
   ai_max_steps: 'AI Max Steps',
   block_merge: 'Merge Protection',
+  token_budget_monthly: 'Monthly Token Budget',
+  token_cost_per_1m: 'Cost per 1M Tokens',
+  max_review_comments: 'Max Comments per Review',
 };

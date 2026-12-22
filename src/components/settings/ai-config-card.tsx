@@ -24,12 +24,16 @@ export function AIConfigCard({ config, saveConfig, fetchConfig }: AIConfigCardPr
   const [aiBaseUrlValue, setAiBaseUrlValue] = useState('https://api.oencode.com/v1');
   const [aiTemperatureValue, setAiTemperatureValue] = useState(0.3);
   const [aiMaxStepsValue, setAiMaxStepsValue] = useState(5);
+  const [budgetValue, setBudgetValue] = useState('');
+  const [costPerMillionValue, setCostPerMillionValue] = useState('');
   const [savingAiProvider, setSavingAiProvider] = useState(false);
   const [savingAiModel, setSavingAiModel] = useState(false);
   const [savingAiApiKey, setSavingAiApiKey] = useState(false);
   const [savingAiBaseUrl, setSavingAiBaseUrl] = useState(false);
   const [savingAiTemperature, setSavingAiTemperature] = useState(false);
   const [savingAiMaxSteps, setSavingAiMaxSteps] = useState(false);
+  const [savingBudget, setSavingBudget] = useState(false);
+  const [savingCost, setSavingCost] = useState(false);
 
   const [prevConfig, setPrevConfig] = useState<AppConfig | null>(null);
   if (config !== prevConfig) {
@@ -40,6 +44,8 @@ export function AIConfigCard({ config, saveConfig, fetchConfig }: AIConfigCardPr
     if (config?.config.ai_base_url) setAiBaseUrlValue(config.config.ai_base_url);
     if (config?.config.ai_temperature) setAiTemperatureValue(parseFloat(config.config.ai_temperature));
     if (config?.config.ai_max_steps) setAiMaxStepsValue(parseInt(config.config.ai_max_steps, 10));
+    if (config?.config.token_budget_monthly) setBudgetValue(config.config.token_budget_monthly);
+    if (config?.config.token_cost_per_1m) setCostPerMillionValue(config.config.token_cost_per_1m);
   }
 
   return (
@@ -235,6 +241,58 @@ export function AIConfigCard({ config, saveConfig, fetchConfig }: AIConfigCardPr
           </div>
           <p className="text-xs text-muted-foreground">
             Maximum number of reasoning steps the AI agent can take per review
+          </p>
+        </div>
+
+        <Separator />
+
+        {/* Monthly token budget */}
+        <div className="space-y-2">
+          <Label htmlFor="token-budget">Monthly Token Budget</Label>
+          <div className="flex gap-2">
+            <Input
+              id="token-budget"
+              type="number"
+              min={0}
+              step={10000}
+              placeholder="e.g. 500000 (0 = no budget)"
+              value={budgetValue}
+              onChange={(e) => setBudgetValue(e.target.value)}
+            />
+            <Button
+              onClick={() => saveConfig('token_budget_monthly', budgetValue || '0', setSavingBudget)}
+              disabled={savingBudget}
+            >
+              {savingBudget ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save'}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Sum of tokens used by reviews created this calendar month. The dashboard shows a
+            warning banner at 80% and an alert at 100% of this budget.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="token-cost">Cost per 1M Tokens (USD, optional)</Label>
+          <div className="flex gap-2">
+            <Input
+              id="token-cost"
+              type="number"
+              min={0}
+              step={0.01}
+              placeholder="e.g. 3.00"
+              value={costPerMillionValue}
+              onChange={(e) => setCostPerMillionValue(e.target.value)}
+            />
+            <Button
+              onClick={() => saveConfig('token_cost_per_1m', costPerMillionValue || '0', setSavingCost)}
+              disabled={savingCost}
+            >
+              {savingCost ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save'}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Optional blended price used to estimate this month's spend next to the budget banner.
           </p>
         </div>
 
