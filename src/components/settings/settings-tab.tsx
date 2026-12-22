@@ -9,6 +9,7 @@ import { GitLabConfigCard } from './gitlab-config-card';
 import { AIConfigCard } from './ai-config-card';
 import { MergeProtectionCard } from './merge-protection-card';
 import { CommentCommandsCard } from './comment-commands-card';
+import { WebhookSetupCard } from './webhook-setup-card';
 import { AccountCard } from './account-card';
 
 interface SettingsTabProps {
@@ -61,6 +62,7 @@ export function SettingsTab({ onLogout }: SettingsTabProps) {
     <>
       <GitHubAppCard config={config} saveConfig={saveConfig} />
       <GitLabConfigCard config={config} saveConfig={saveConfig} />
+      <WebhookSetupCard config={config} />
       <AIConfigCard config={config} saveConfig={saveConfig} fetchConfig={fetchConfig} />
       <MergeProtectionCard config={config} saveConfig={saveConfig} fetchConfig={fetchConfig} />
       <CommentCommandsCard />
