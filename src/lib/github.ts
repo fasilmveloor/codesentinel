@@ -26,10 +26,10 @@ export interface PRInfo {
   headSha: string;
 }
 
-// Helper to get config from DB
+// Helper to get config from DB (transparently decrypts encrypted values)
 async function getConfig(key: string): Promise<string | null> {
-  const config = await db.appConfig.findUnique({ where: { key } });
-  return config?.value || null;
+  const { readConfigValue } = await import('./config-store');
+  return readConfigValue(key);
 }
 
 // Generate JWT for GitHub App authentication

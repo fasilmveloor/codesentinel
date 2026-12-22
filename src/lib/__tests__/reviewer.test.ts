@@ -153,7 +153,7 @@ describe('buildReviewResult', () => {
     expect(result.overallScore).toBe('comment');
   });
 
-  it('should default summary to empty string when missing', () => {
+  it('falls back to a deterministic summary when missing', () => {
     const parsed = {
       overallScore: 'approve',
     };
@@ -161,7 +161,7 @@ describe('buildReviewResult', () => {
 
     const result = buildReviewResult(parsed, agentSteps, 'model', 0);
 
-    expect(result.summary).toBe('');
+    expect(result.summary).toContain('no issues found');
   });
 
   it('should default comments to empty array when missing', () => {

@@ -84,10 +84,13 @@ The AI model investigated the `database.ts` file (via the `get_file` tool), foun
 
 | Feature | Implementation | Status |
 |---------|---------------|--------|
-| Multi-turn agent loop with 8 tools | `src/lib/reviewer.ts` | Complete. Tools add context: file fetching, symbol search, dependency analysis, relationship mapping, historical context, architectural impact scoring. |
+| Multi-turn agent loop with 8 tools | `src/lib/reviewer/` package | Complete. Tools add context: file fetching, symbol search, dependency analysis, relationship mapping, historical context, architectural impact scoring. |
 | Structured output with severity levels | Parse → validate → build pipeline | Complete. Severity: `critical`/`error`/`warning`/`info`. Score: `approve`/`request_changes`/`comment`. |
 | Configurable AI backend | z-ai-web-dev-sdk + OpenAI-compatible | Complete. Configurable per-instance: model, temperature, max agent steps (1–10). |
 | Hallucination guard | `validateReviewAgainstDiff()` | Complete. Hunk-level line validation, fuzzy file path matching, severity validation. See [docs/agent-system.md](docs/agent-system.md). |
+| Comment cap + summary fallback | `src/lib/reviewer/output.ts` | Complete. Reviews are capped at `max_review_comments` (default 10), keeping the most severe findings; missing summaries get a deterministic severity-count fallback. |
+| Encrypted secrets at rest | `src/lib/config-store.ts` | Complete. Tokens, private keys, API keys and webhook secrets are stored as `enc:v1:` AES-256-GCM envelopes. |
+| Token budget alerts | `src/lib/budget.ts` + dashboard banner | Complete. Monthly budget warns at 80% and alerts at 100%, with optional cost-per-1M spend estimates. |
 
 ### Platform Support
 
@@ -159,7 +162,7 @@ src/
 │       ├── secrets.ts          # AES-256-GCM encryption
 │       ├── validation.ts       # Input sanitization
 │       ├── logger.ts           # Structured logger
-│       └── __tests__/          # 460 tests across 23 files
+│       └── __tests__/          # 540 tests across 29 files
 ├── middleware.ts               # Route protection
 └── prisma/
     └── schema.prisma           # 4 models: AppConfig, Repository, Review, ReviewComment
@@ -213,6 +216,9 @@ All configuration is managed through the dashboard or API. Stored in the `AppCon
 | `ai_model` | `default` | Model name |
 | `ai_temperature` | `0.3` | Sampling temperature |
 | `ai_max_steps` | `5` | Agent loop iterations (1–10) |
+| `max_review_comments` | `10` | Cap on AI comments per review, most severe kept (0 = unlimited) |
+| `token_budget_monthly` | `0` (off) | Monthly token budget; dashboard warns at 80% and alerts at 100% |
+| `token_cost_per_1m` | — | Optional USD price per 1M tokens for spend estimates |
 | `block_merge` | `false` | Enable Check Run merge blocking |
 
 See [docs/api-reference.md](docs/api-reference.md) for the full list of configurable keys.
@@ -228,6 +234,7 @@ See [docs/api-reference.md](docs/api-reference.md) for the full list of configur
 | Rate limiting | DB-backed, IP-based (30 req/min webhook, 5 req/min login) |
 | Input validation | Path traversal prevention, null byte rejection, ReDoS protection |
 | Output validation | Hallucination guard validates AI comments against actual diff |
+| Secrets at rest | AES-256-GCM envelopes (`enc:v1:`) for tokens, keys and webhook secrets, instance key kept in a separate AppConfig row |
 | Secrets | AES-256-GCM encryption module, masked in API responses |
 | HTTP headers | CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy |
 | Delivery dedup | `x-github-delivery` deduplication with 5-minute window |
@@ -254,10 +261,6 @@ See [docs/security.md](docs/security.md) for the full threat model and operation
 ## Limitations
 - **No AST analysis** — All code analysis is regex-based. True semantic understanding depends on the AI model.
 - **No AI quality evaluation harness** — Benchmarks test the evaluation framework, not the AI model's review quality. See [docs/roadmap.md](docs/roadmap.md) for planned evaluation harness.
-- **No comment count cap** — The agent loop may generate more comments than ideal for very large PRs.
-- **No summary fallback** — If the AI fails to generate a summary, there is no fallback content beyond an error message.
-- **No UI test coverage** — All 460 tests are server-side logic. UI components are untested.
-- **Secrets stored in plaintext** — Configuration secrets are stored in the DB without encryption at rest. The encryption module exists but is not wired into the config save/load path.
 - **Not a true agent** — The review loop is a structured chat completion with tool availability, not an autonomous agent with planning or learning.
 
 ---
@@ -271,7 +274,7 @@ See [docs/security.md](docs/security.md) for the full threat model and operation
 | Database | PostgreSQL 16 via Prisma ORM 6 (local: Docker, production: Neon) |
 | UI | React 19, Tailwind CSS 4, shadcn/ui |
 | AI SDK | z-ai-web-dev-sdk + OpenAI-compatible |
-| Testing | Vitest (460 tests) |
+| Testing | Vitest (540 tests: server-side logic + UI components) |
 
 ---
 

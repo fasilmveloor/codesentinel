@@ -9,44 +9,62 @@ import {
   Loader2,
   AlertCircle,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+
+const BADGE_BASE =
+  'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap';
 
 // Status badge component
 export function StatusBadge({ status }: { status: string }) {
-  const variants: Record<string, { variant: 'default' | 'secondary' | 'destructive' | 'outline'; icon: React.ReactNode; label: string }> = {
-    pending: { variant: 'outline', icon: <Clock className="h-3 w-3" />, label: 'Pending' },
-    reviewing: { variant: 'secondary', icon: <Loader2 className="h-3 w-3 animate-spin" />, label: 'Reviewing' },
-    completed: { variant: 'default', icon: <CheckCircle className="h-3 w-3" />, label: 'Completed' },
-    failed: { variant: 'destructive', icon: <XCircle className="h-3 w-3" />, label: 'Failed' },
+  const variants: Record<string, { className: string; icon: React.ReactNode; label: string }> = {
+    pending: {
+      className: 'border-border bg-muted/60 text-muted-foreground',
+      icon: <Clock className="h-3 w-3" />,
+      label: 'Pending',
+    },
+    reviewing: {
+      className: 'border-sky-500/30 bg-sky-500/10 text-sky-400',
+      icon: <Loader2 className="h-3 w-3 animate-spin" />,
+      label: 'Reviewing',
+    },
+    completed: {
+      className: 'border-primary/30 bg-primary/10 text-primary',
+      icon: <CheckCircle className="h-3 w-3" />,
+      label: 'Completed',
+    },
+    failed: {
+      className: 'border-red-500/30 bg-red-500/10 text-red-400',
+      icon: <XCircle className="h-3 w-3" />,
+      label: 'Failed',
+    },
   };
 
   const config = variants[status] || variants.pending;
 
   return (
-    <Badge variant={config.variant} className="gap-1">
+    <span className={`${BADGE_BASE} ${config.className}`}>
       {config.icon}
       {config.label}
-    </Badge>
+    </span>
   );
 }
 
 // Score badge component
 export function ScoreBadge({ score }: { score: string | null }) {
-  if (!score) return <Badge variant="outline">&mdash;</Badge>;
+  if (!score) return <span className={BADGE_BASE + ' border-border bg-muted/40 text-muted-foreground'}>&mdash;</span>;
 
   const variants: Record<string, { className: string; icon: React.ReactNode; label: string }> = {
     approve: {
-      className: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',
+      className: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
       icon: <CheckCircle className="h-3 w-3" />,
       label: 'Approved',
     },
     request_changes: {
-      className: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800',
+      className: 'border-red-500/30 bg-red-500/10 text-red-400',
       icon: <AlertTriangle className="h-3 w-3" />,
       label: 'Changes Requested',
     },
     comment: {
-      className: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800',
+      className: 'border-amber-500/30 bg-amber-500/10 text-amber-400',
       icon: <Info className="h-3 w-3" />,
       label: 'Comment',
     },
@@ -55,10 +73,10 @@ export function ScoreBadge({ score }: { score: string | null }) {
   const config = variants[score] || variants.comment;
 
   return (
-    <Badge variant="outline" className={`gap-1 ${config.className}`}>
+    <span className={`${BADGE_BASE} ${config.className}`}>
       {config.icon}
       {config.label}
-    </Badge>
+    </span>
   );
 }
 
@@ -68,19 +86,19 @@ export function SeverityBadge({ severity }: { severity: string | null }) {
 
   const variants: Record<string, { className: string; icon: React.ReactNode }> = {
     critical: {
-      className: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+      className: 'border-red-500/40 bg-red-500/15 text-red-400',
       icon: <AlertCircle className="h-3 w-3" />,
     },
     error: {
-      className: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
+      className: 'border-orange-500/40 bg-orange-500/15 text-orange-400',
       icon: <XCircle className="h-3 w-3" />,
     },
     warning: {
-      className: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
+      className: 'border-amber-500/40 bg-amber-500/15 text-amber-400',
       icon: <AlertTriangle className="h-3 w-3" />,
     },
     info: {
-      className: 'bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400',
+      className: 'border-sky-500/40 bg-sky-500/15 text-sky-400',
       icon: <Info className="h-3 w-3" />,
     },
   };
@@ -88,7 +106,7 @@ export function SeverityBadge({ severity }: { severity: string | null }) {
   const config = variants[severity] || variants.info;
 
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${config.className}`}>
+    <span className={`${BADGE_BASE} ${config.className}`}>
       {config.icon}
       {severity.toUpperCase()}
     </span>

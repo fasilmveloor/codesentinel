@@ -357,13 +357,14 @@ export async function POST(request: NextRequest) {
     const body = await request.text();
 
     // Verify webhook signature (REQUIRED — no secret means no auth)
-    const secretConfig = await db.appConfig.findUnique({ where: { key: 'webhook_secret' } });
-    if (!secretConfig?.value) {
+    const { readConfigValue } = await import('@/lib/config-store');
+    const webhookSecret = await readConfigValue('webhook_secret');
+    if (!webhookSecret) {
       logger.error('SECURITY: No webhook_secret configured — rejecting all webhook requests');
       return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 401 });
     }
     const signature = request.headers.get('x-hub-signature-256');
-    if (!signature || !verifySignature(body, signature, secretConfig.value)) {
+    if (!signature || !verifySignature(body, signature, webhookSecret)) {
       return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
     }
 

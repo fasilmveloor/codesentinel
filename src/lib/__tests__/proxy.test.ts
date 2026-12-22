@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 
 /**
- * Tests for middleware route protection logic.
- * These tests verify the route matching and protection strategy
- * without requiring Next.js middleware execution.
+ * Tests for the route protection logic in src/proxy.ts (Next.js 16 proxy
+ * convention, formerly middleware). These tests verify the route matching
+ * and protection strategy without requiring Next.js runtime execution.
  */
 
-describe('Middleware route matching', () => {
+describe('Proxy (formerly middleware) route matching', () => {
   // Simulate the middleware logic for route classification
   function classifyRoute(pathname: string): 'webhook' | 'auth-api' | 'auth-page' | 'health' | 'protected' {
     if (pathname.startsWith('/api/webhook')) return 'webhook';

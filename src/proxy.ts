@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 /**
- * Route protection middleware for CodeSentinel.
+ * Route protection proxy for CodeSentinel (Next.js 16 proxy convention,
+ * formerly middleware).
  *
  * Strategy:
  * - Webhook routes (/api/webhook/*) are ALWAYS allowed (they verify their own signatures)
@@ -10,13 +11,13 @@ import type { NextRequest } from 'next/server';
  * - Static assets and Next.js internals are ALWAYS allowed
  * - Everything else requires a session cookie
  *
- * Note: This middleware only checks for cookie EXISTENCE as a UX optimization
+ * Note: This proxy only checks for cookie EXISTENCE as a UX optimization
  * (redirect unauthenticated users to login). The actual security enforcement
  * happens in API route handlers via requireAuth(), which validates the session
  * token against the in-memory session store. This two-layer approach works
  * because all sensitive data flows through API routes, not page components.
  */
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Always allow webhook routes (they have their own signature verification)
@@ -48,11 +49,22 @@ export function middleware(request: NextRequest) {
   const sessionCookie = request.cookies.get('cs-session');
 
   if (!sessionCookie?.value) {
-    // No session cookie — redirect to login
+    // No session cookie.
+    // For the dashboard route ('/') we REWRITE to the login page instead of
+    // issuing a 307 redirect. Some hosting/preview gateways do not follow
+    // redirects, so serving the login page directly with a 200 status keeps
+    // `/` reachable for everyone. Security is unaffected: middleware only
+    // checks cookie existence (UX optimization) and all sensitive data flows
+    // through API routes protected by requireAuth().
     const loginUrl = new URL('/auth/login', request.url);
-    // Preserve the original URL so we can redirect back after login
-    loginUrl.searchParams.set('redirect', pathname);
-    return NextResponse.redirect(loginUrl);
+
+    if (pathname !== '/') {
+      // Preserve the original URL so we can redirect back after login
+      loginUrl.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    return NextResponse.rewrite(loginUrl);
   }
 
   return NextResponse.next();

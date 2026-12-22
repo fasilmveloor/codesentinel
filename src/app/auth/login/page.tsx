@@ -3,11 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { GitPullRequest, Lock, Eye, EyeOff, Loader2, Shield, KeyRound, ArrowRight, CheckCircle } from 'lucide-react';
+import { ShieldCheck, Lock, Eye, EyeOff, Loader2, KeyRound, ArrowRight, CheckCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { toast } from 'sonner';
 
 export default function AuthPage() {
@@ -135,9 +136,9 @@ export default function AuthPage() {
   // Loading state while checking auth status
   if (checkingStatus) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-10 w-10 rounded-full border-4 border-muted border-t-primary animate-spin" />
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-muted border-t-primary" />
           <p className="text-sm text-muted-foreground">Loading...</p>
         </div>
       </div>
@@ -145,34 +146,40 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/30 p-4">
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-4">
+      {/* Background decoration: emerald radial glow + dot grid */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="bg-grid-dots absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,black,transparent)]" />
+        <div className="absolute left-1/2 top-1/3 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-[120px]" />
+        <div className="absolute -bottom-32 -left-32 h-72 w-72 rounded-full bg-primary/5 blur-3xl" />
+      </div>
+
+      {/* Theme toggle — top-right corner */}
+      <div className="absolute right-4 top-4 z-10">
+        <ThemeToggle />
       </div>
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md relative"
+        className="relative w-full max-w-md"
       >
-        {/* Logo and Title */}
-        <div className="flex flex-col items-center mb-8">
+        {/* Brand */}
+        <div className="mb-8 flex flex-col items-center">
           <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.1, duration: 0.4 }}
-            className="bg-primary rounded-2xl p-4 mb-4 shadow-lg"
+            className="glow-primary mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 ring-1 ring-primary/30"
           >
-            <GitPullRequest className="h-8 w-8 text-primary-foreground" />
+            <ShieldCheck className="h-7 w-7 text-primary" />
           </motion.div>
           <motion.h1
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="text-2xl font-bold"
+            className="text-2xl font-semibold tracking-tight"
           >
             CodeSentinel
           </motion.h1>
@@ -180,9 +187,9 @@ export default function AuthPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="text-sm text-muted-foreground mt-1"
+            className="mt-1 text-sm text-muted-foreground"
           >
-            AI-Powered Code Review Agent
+            Self-hosted AI code review with hallucination checks
           </motion.p>
         </div>
 
@@ -196,15 +203,14 @@ export default function AuthPage() {
               exit={{ opacity: 0, x: 20 }}
               transition={{ duration: 0.3 }}
             >
-              <Card className="shadow-xl border-border/50">
+              <Card className="border-border/80 bg-card/90 shadow-2xl shadow-black/30 backdrop-blur">
                 <CardHeader className="text-center">
-                  <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30">
-                    <KeyRound className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+                  <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-amber-500/15 ring-1 ring-amber-500/30">
+                    <KeyRound className="h-5 w-5 text-amber-400" />
                   </div>
-                  <CardTitle className="text-xl">Create Admin Password</CardTitle>
+                  <CardTitle className="text-lg">Create Admin Password</CardTitle>
                   <CardDescription>
-                    This is your first time setting up CodeSentinel.
-                    Create a password to secure your instance.
+                    First time setup — choose a password to secure your instance.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -224,7 +230,7 @@ export default function AuthPage() {
                         <button
                           type="button"
                           onClick={() => setShowNewPassword(!showNewPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                         >
                           {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
@@ -242,9 +248,7 @@ export default function AuthPage() {
                                       ? 'bg-red-500'
                                       : strength <= 2
                                         ? 'bg-amber-500'
-                                        : strength <= 3
-                                          ? 'bg-emerald-500'
-                                          : 'bg-emerald-600'
+                                        : 'bg-emerald-500'
                                     : 'bg-muted'
                                 }`}
                               />
@@ -274,13 +278,13 @@ export default function AuthPage() {
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                         >
                           {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
                       {confirmPassword.length > 0 && newPassword === confirmPassword && (
-                        <p className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                        <p className="flex items-center gap-1 text-xs text-primary">
                           <CheckCircle className="h-3 w-3" /> Passwords match
                         </p>
                       )}
@@ -293,13 +297,13 @@ export default function AuthPage() {
                     >
                       {loading ? (
                         <>
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Creating Account...
                         </>
                       ) : (
                         <>
                           Create Admin Account
-                          <ArrowRight className="h-4 w-4 ml-2" />
+                          <ArrowRight className="ml-2 h-4 w-4" />
                         </>
                       )}
                     </Button>
@@ -318,12 +322,12 @@ export default function AuthPage() {
               exit={{ opacity: 0, x: 20 }}
               transition={{ duration: 0.3 }}
             >
-              <Card className="shadow-xl border-border/50">
+              <Card className="border-border/80 bg-card/90 shadow-2xl shadow-black/30 backdrop-blur">
                 <CardHeader className="text-center">
-                  <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                    <Shield className="h-6 w-6 text-primary" />
+                  <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-primary/15 ring-1 ring-primary/30">
+                    <Lock className="h-5 w-5 text-primary" />
                   </div>
-                  <CardTitle className="text-xl">Welcome Back</CardTitle>
+                  <CardTitle className="text-lg">Welcome Back</CardTitle>
                   <CardDescription>
                     Enter your admin password to access the dashboard
                   </CardDescription>
@@ -345,7 +349,7 @@ export default function AuthPage() {
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                         >
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
@@ -359,12 +363,12 @@ export default function AuthPage() {
                     >
                       {loading ? (
                         <>
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Authenticating...
                         </>
                       ) : (
                         <>
-                          <Lock className="h-4 w-4 mr-2" />
+                          <Lock className="mr-2 h-4 w-4" />
                           Sign In
                         </>
                       )}
@@ -381,9 +385,9 @@ export default function AuthPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="text-center text-xs text-muted-foreground mt-6"
+          className="mt-6 text-center text-xs text-muted-foreground"
         >
-          CodeSentinel — Self-Hosted AI Code Review
+          GitHub &amp; GitLab · inline comments · merge protection
         </motion.p>
       </motion.div>
     </div>
