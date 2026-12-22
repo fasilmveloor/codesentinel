@@ -179,13 +179,14 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const secretConfig = await db.appConfig.findUnique({ where: { key: 'gitlab_webhook_secret' } });
-    if (!secretConfig?.value) {
+    const { readConfigValue } = await import('@/lib/config-store');
+    const webhookSecret = await readConfigValue('gitlab_webhook_secret');
+    if (!webhookSecret) {
       logger.error('SECURITY: No gitlab_webhook_secret configured — rejecting all GitLab webhook requests');
       return NextResponse.json({ error: 'GitLab webhook secret not configured' }, { status: 401 });
     }
     const token = request.headers.get('x-gitlab-token');
-    if (!token || !timingSafeTokenCompare(token, secretConfig.value)) {
+    if (!token || !timingSafeTokenCompare(token, webhookSecret)) {
       return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
     }
 
