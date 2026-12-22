@@ -149,7 +149,7 @@ export default function AuthPage() {
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-4">
       {/* Background decoration: emerald radial glow + dot grid */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="bg-grid-dots absolute inset-0 opacity-60 ask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,black,transparent)]" />
+        <div className="bg-grid-dots absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_60%_60%_at_50%_45%,black,transparent)]" />
         <div className="absolute left-1/2 top-1/3 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-[120px]" />
         <div className="absolute -bottom-32 -left-32 h-72 w-72 rounded-full bg-primary/5 blur-3xl" />
       </div>
