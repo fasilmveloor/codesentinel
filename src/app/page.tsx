@@ -14,7 +14,7 @@ import { useStats } from '@/hooks/use-stats';
 
 export default function Home() {
   const [view, setView] = useState<AppView>('dashboard');
-  const obileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const {
     reviews,
