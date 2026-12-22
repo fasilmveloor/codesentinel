@@ -26,12 +26,13 @@ export interface MRChange {
 }
 
 async function getGitLabConfig(host?: string): Promise<{ token: string; gitlabHost: string }> {
-  const tokenConfig = await db.appConfig.findUnique({ where: { key: 'gitlab_token' } });
-  const hostConfig = await db.appConfig.findUnique({ where: { key: 'gitlab_host' } });
+  const { readConfigValue } = await import('./config-store');
+  const token = await readConfigValue('gitlab_token');
+  const hostConfigValue = await readConfigValue('gitlab_host');
 
-  if (!tokenConfig?.value) throw new Error('GitLab token not configured');
+  if (!token) throw new Error('GitLab token not configured');
 
-  return { token: tokenConfig.value, gitlabHost: host || hostConfig?.value || 'https://gitlab.com' };
+  return { token, gitlabHost: host || hostConfigValue || 'https://gitlab.com' };
 }
 
 function encodeProjectPath(owner: string, repo: string): string {

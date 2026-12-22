@@ -3,15 +3,11 @@ import { db } from '@/lib/db';
 import { CONFIG_VALUE_MAX_LENGTH, MASK_MIN_LENGTH } from '@/lib/constants';
 import { requireAuth } from '@/lib/auth';
 import { logger } from '@/lib/logger';
-
-const SENSITIVE_KEYS = [
-  'github_token',
-  'github_app_private_key',
-  'gitlab_token',
-  'gitlab_webhook_secret',
-  'webhook_secret',
-  'ai_api_key',
-];
+import {
+  SENSITIVE_KEYS,
+  readConfigValue,
+  writeConfigValue,
+} from '@/lib/config-store';
 
 function maskValue(value: string): string {
   if (value.length <= MASK_MIN_LENGTH) return '••••••••';
@@ -31,7 +27,9 @@ export async function GET(request: NextRequest) {
 
     for (const config of configs) {
       if (SENSITIVE_KEYS.includes(config.key)) {
-        configMap[config.key] = config.value ? maskValue(config.value) : '';
+        // Decrypt the envelope (or pass legacy plaintext through) before masking
+        const plain = await readConfigValue(config.key);
+        configMap[config.key] = plain ? maskValue(plain) : '';
       } else {
         configMap[config.key] = config.value;
       }
@@ -104,17 +102,16 @@ export async function POST(request: NextRequest) {
       'ai_max_steps',
       'block_merge',
       'ignore_patterns',
+      'token_budget_monthly',
+      'token_cost_per_1m',
+      'max_review_comments',
     ];
 
     if (!allowedKeys.includes(key)) {
       return NextResponse.json({ error: `Invalid config key. Allowed: ${allowedKeys.join(', ')}` }, { status: 400 });
     }
 
-    await db.appConfig.upsert({
-      where: { key },
-      update: { value },
-      create: { key, value },
-    });
+    await writeConfigValue(key, value);
 
     return NextResponse.json({ message: 'Config updated successfully' });
   } catch (error) {
