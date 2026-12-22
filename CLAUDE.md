@@ -49,6 +49,7 @@ bun run db:reset   # Reset database
 - `GET/DELETE /api/reviews/[id]` — Single review
 - `POST /api/reviews/trigger` — Manual trigger
 - `GET/PUT /api/config` — App configuration
+- `GET /api/stats` — Dashboard aggregates (severity, activity, platforms, tokens)
 - `POST /api/auth/setup` — Initial admin setup
 - `POST /api/auth/login` — Login
 - `POST /api/auth/logout` — Logout

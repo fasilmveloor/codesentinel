@@ -1,38 +1,55 @@
 'use client';
 
-import { GitPullRequest, Settings, Zap } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useState } from 'react';
 import { DashboardTab } from '@/components/dashboard/dashboard-tab';
 import { ManualReviewTab } from '@/components/dashboard/manual-review-tab';
 import { SettingsTab } from '@/components/settings/settings-tab';
-import { ReviewDetailDialog } from '@/components/review-detail-dialog';
-import { Header } from '@/components/layout/header';
+import { RepositoriesTab } from '@/components/repositories/repositories-tab';
+import { BudgetBanner } from '@/components/dashboard/budget-banner';
+import { Sidebar, type AppView } from '@/components/layout/sidebar';
+import { Topbar } from '@/components/layout/topbar';
 import { Footer } from '@/components/layout/footer';
 import { useReviews } from '@/hooks/use-reviews';
-import { useReviewDetail } from '@/hooks/use-review-detail';
-import { formatDate } from '@/lib/format';
+import { useStats } from '@/hooks/use-stats';
 
 export default function Home() {
+  const [view, setView] = useState<AppView>('dashboard');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   const {
     reviews,
     loading,
     page,
     totalPages,
     statusFilter,
+    scoreFilter,
+    searchInput,
     setPage,
     setStatusFilter,
+    setScoreFilter,
+    onSearchInputChange,
+    applyFilters,
+    clearAllFilters,
+    hasActiveFilters,
     fetchReviews,
     stats,
   } = useReviews();
 
-  const {
-    selectedReview,
-    detailOpen,
-    setDetailOpen,
-    detailLoading,
-    openReviewDetail,
-    deleteReview,
-  } = useReviewDetail();
+  const { stats: chartData, refreshStats } = useStats();
+
+  const refreshAll = async () => {
+    await fetchReviews();
+    refreshStats();
+  };
+
+  const navigate = (next: AppView) => {
+    setView(next);
+    setMobileNavOpen(false);
+    if (next === 'dashboard') {
+      // Refresh data so the dashboard is never stale when returning to it
+      refreshAll();
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -44,65 +61,61 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header onRefresh={fetchReviews} onLogout={handleLogout} />
-
-      <main className="flex-1 container mx-auto px-4 py-6">
-        <Tabs defaultValue="dashboard" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 max-w-md">
-            <TabsTrigger value="dashboard" className="gap-2">
-              <Zap className="h-4 w-4" />
-              Dashboard
-            </TabsTrigger>
-            <TabsTrigger value="review" className="gap-2">
-              <GitPullRequest className="h-4 w-4" />
-              Manual Review
-            </TabsTrigger>
-            <TabsTrigger value="settings" className="gap-2">
-              <Settings className="h-4 w-4" />
-              Settings
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="dashboard" className="space-y-6">
-            <DashboardTab
-              reviews={reviews}
-              loading={loading}
-              page={page}
-              totalPages={totalPages}
-              statusFilter={statusFilter}
-              stats={stats}
-              setPage={setPage}
-              setStatusFilter={setStatusFilter}
-              openReviewDetail={openReviewDetail}
-              formatDate={formatDate}
-            />
-          </TabsContent>
-
-          <TabsContent value="review" className="space-y-6">
-            <ManualReviewTab onReviewTriggered={fetchReviews} />
-          </TabsContent>
-
-          <TabsContent value="settings" className="space-y-6">
-            <SettingsTab onLogout={handleLogout} />
-          </TabsContent>
-        </Tabs>
-      </main>
-
-      <Footer />
-
-      <ReviewDetailDialog
-        open={detailOpen}
-        onOpenChange={setDetailOpen}
-        review={selectedReview}
-        loading={detailLoading}
-        onDelete={(reviewId) => deleteReview(reviewId, fetchReviews)}
-        onRefresh={(reviewId) => {
-          fetchReviews();
-          openReviewDetail(reviewId);
-        }}
-        formatDate={formatDate}
+    <div className="flex min-h-screen">
+      <Sidebar
+        current={view}
+        onNavigate={navigate}
+        onLogout={handleLogout}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
       />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Topbar
+          view={view}
+          onRefresh={refreshAll}
+          refreshing={loading}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
+        />
+
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+          {view === 'dashboard' && (
+            <div className="space-y-6">
+              <BudgetBanner budget={chartData.budget} />
+              <DashboardTab
+                reviews={reviews}
+                loading={loading}
+                page={page}
+                totalPages={totalPages}
+                statusFilter={statusFilter}
+                scoreFilter={scoreFilter}
+                searchInput={searchInput}
+                stats={stats}
+                setPage={setPage}
+                setStatusFilter={setStatusFilter}
+                setScoreFilter={setScoreFilter}
+                onSearchInputChange={onSearchInputChange}
+                applyFilters={applyFilters}
+                clearAllFilters={clearAllFilters}
+                hasActiveFilters={hasActiveFilters}
+                fetchReviews={fetchReviews}
+                chartData={chartData}
+                onNavigate={navigate}
+              />
+            </div>
+          )}
+
+          {view === 'repositories' && <RepositoriesTab />}
+
+          {view === 'trigger' && (
+            <ManualReviewTab onReviewTriggered={refreshAll} onNavigate={navigate} />
+          )}
+
+          {view === 'settings' && <SettingsTab onLogout={handleLogout} />}
+        </main>
+
+        <Footer />
+      </div>
     </div>
   );
 }
